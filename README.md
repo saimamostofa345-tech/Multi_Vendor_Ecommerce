@@ -1,270 +1,170 @@
-# Multi-Vendor SaaS E-Commerce Database Project
+🛒 Multi-Vendor SaaS E-Commerce Database
 
-This repository contains the complete solution for the **Multi-Vendor SaaS E-Commerce Database Project**, including the Entity-Relationship Diagram (ERD), full SQL DDL schema definitions, DML operations, and analytical DQL queries.
+A relational database design for a Multi-Vendor SaaS E-Commerce platform, built using SQL. This project covers database modelling, table relationships, data management, and analytical queries.
 
----
+📌 About
 
-## 📁 Project Contents
-- **`ecommerce_saas.sql`**: The single complete SQL script containing all table creations (DDL), sample data setup, required data manipulations (DML), and query solutions (DQL). Every query is thoroughly documented with comments (`--`).
-- **`erd_diagram.html`**: An interactive, standalone HTML visualizer of the complete Entity-Relationship Diagram (ERD) with tables, fields, primary/foreign keys, and cardinalities. Double-click to open in any web browser!
-- **`README.md`**: Complete documentation covering all questions (Parts A, B, C, D) with explanations.
+This project demonstrates the design and implementation of a multi-vendor e-commerce database system where multiple vendors can manage products, customers can place orders, and vendors can subscribe to different subscription plans.
 
----
+It includes an Entity-Relationship Diagram (ERD), SQL schema definitions, sample data, data manipulation operations, and analytical queries.
 
-## Part A: ERD & Database Design
+🛠️ Technologies Used
 
-### 1. Entity-Relationship Diagram (ERD)
+- **Database:** SQL
+- **Database Design:** Entity-Relationship Diagram (ERD)
+- **Visualization:** HTML
+- **Documentation:** Markdown
+- **Version Control:** Git & GitHuh
 
-```mermaid
-erDiagram
-    SUBSCRIPTION_PLAN ||--o{ VENDOR : "subscribes to (1:N)"
-    VENDOR ||--o{ PRODUCT : "lists (1:N)"
-    PRODUCT ||--o{ PRODUCT_CATEGORY : "classified under (1:N)"
-    CATEGORY ||--o{ PRODUCT_CATEGORY : "includes (1:N)"
-    CUSTOMER ||--o{ ORDERS : "places (1:N)"
-    ORDERS ||--|{ ORDER_ITEM : "contains (1:N)"
-    PRODUCT ||--o{ ORDER_ITEM : "ordered in (1:N)"
-    ORDERS ||--|| PAYMENT : "paid by (1:1)"
+📁 Project Structure
 
-    SUBSCRIPTION_PLAN {
-        int plan_id PK
-        string name
-        decimal price
-        string duration
-        string features
-    }
-
-    VENDOR {
-        int vendor_id PK
-        string business_name
-        string contact_person
-        string email UK
-        string phone
-        string address
-        int plan_id FK
-    }
-
-    CATEGORY {
-        int category_id PK
-        string name UK
-        string description
-    }
-
-    PRODUCT {
-        int product_id PK
-        int vendor_id FK
-        string name
-        string description
-        decimal price
-        int stock_quantity
-        string status
-    }
-
-    PRODUCT_CATEGORY {
-        int product_id PK, FK
-        int category_id PK, FK
-    }
-
-    CUSTOMER {
-        int customer_id PK
-        string name
-        string email UK
-        string phone
-        string address
-    }
-
-    ORDERS {
-        int order_id PK
-        int customer_id FK
-        datetime order_date
-        decimal total_amount
-        string order_status
-    }
-
-    ORDER_ITEM {
-        int order_item_id PK
-        int order_id FK
-        int product_id FK
-        int quantity
-        decimal unit_price
-        decimal subtotal
-    }
-
-    PAYMENT {
-        int payment_id PK
-        int order_id FK, UK
-        string method
-        decimal amount
-        datetime payment_date
-        string payment_status
-    }
+```text
+Multi_Vendor_Ecommerce/
+│
+├── ecommerce_saas.sql
+├── erd_diagram.html
+└── README.md
 ```
 
-### Cardinality Summary
-1. **SubscriptionPlan to Vendor (1:N)**: A subscription plan can be subscribed to by multiple vendors, but each vendor can only subscribe to one plan at a time.
-2. **Vendor to Product (1:N)**: A vendor can list many products, but each product belongs to exactly one vendor.
-3. **Product to Category (M:N)**: A product may appear in multiple categories, and each category can hold multiple products. Handled via the junction table `product_category`.
-4. **Customer to Orders (1:N)**: A customer can place multiple orders over time.
-5. **Orders to OrderItem (1:N)**: Each order consists of one or more ordered items.
-6. **Product to OrderItem (1:N)**: A product can appear across multiple order line items.
-7. **Orders to Payment (1:1)**: For every order placed, there is a corresponding payment record detailing payment method, status, and amount.
+| File | Description |
+|---|---|
+| `ecommerce_saas.sql` | Complete SQL script containing DDL, DML, and DQL operations |
+| `erd_diagram.html` | Interactive ERD visualizer showing tables, keys, relationships, and cardinalities |
+| `README.md` | Project documentation and SQL assignment solutions |
 
----
+🗄️ Database Design
 
-## Part B: SQL DDL (Table Creation)
+The database is designed around the following entities:
 
-### Question 3: Vendor Table Creation
-```sql
-CREATE TABLE vendor (
-    vendor_id INT AUTO_INCREMENT PRIMARY KEY,
-    business_name VARCHAR(150) NOT NULL,
-    contact_person VARCHAR(100) NOT NULL,
-    email VARCHAR(100) NOT NULL UNIQUE,
-    phone VARCHAR(25) NOT NULL,
-    address TEXT NOT NULL,
-    plan_id INT NOT NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT fk_vendor_subscription_plan 
-        FOREIGN KEY (plan_id) REFERENCES subscription_plan(plan_id)
-        ON UPDATE CASCADE
-        ON DELETE RESTRICT
-);
+- Subscription Plan
+- Vendor
+- Product
+- Category
+- Product Category
+- Customer
+- Orders
+- Order Item
+- Payment
+
+🔗 Entity Relationships
+
+| Relationship | Cardinality |
+|---|---|
+| Subscription Plan → Vendor | One-to-Many |
+| Vendor → Product | One-to-Many |
+| Product ↔ Category | Many-to-Many |
+| Customer → Orders | One-to-Many |
+| Orders → Order Item | One-to-Many |
+| Product → Order Item | One-to-Many |
+| Orders → Payment | One-to-One |
+
+The many-to-many relationship between products and categories is implemented using the `product_category` junction table.
+
+📊 ERD Diagram
+
+The project includes an interactive ERD visualizer.
+
+📄 File: `erd_diagram.html`
+
+Open the HTML file in any modern web browser to explore the database tables, fields, primary keys, foreign keys, and relationships.
+
+⚙️ SQL Implementation
+
+The project is divided into four main parts:
+
+Part A: ERD & Database Design
+- Identify database entities and attributes.
+- Define primary and foreign keys.
+- Establish relationships and cardinalities.
+- Design a relational database structure.
+
+Part B: DDL – Data Definition Language
+Create database tables and define constraints.
+
+Examples:
+- `CREATE TABLE`
+- `PRIMARY KEY`
+- `FOREIGN KEY`
+- `UNIQUE`
+- `NOT NULL`
+- `ON UPDATE CASCADE`
+- `ON DELETE CASCADE`
+
+Part C: DML – Data Manipulation Language
+Insert, update, and delete records.
+
+Examples:
+- Insert a vendor under the Basic subscription plan.
+- Add products and assign categories.
+- Update product stock quantities.
+- Delete customers using their email addresses.
+
+Part D: DQL – Data Query Language
+Retrieve and analyse database information using SQL queries.
+
+Examples:
+- Retrieve vendors with their subscription plans.
+- Find products under a specific category.
+- Retrieve customer orders.
+- View payment details.
+- Identify the top five best-selling products.
+
+🔄 Development Process
+
+1. **Requirement Analysis** – Understand the multi-vendor e-commerce business requirements.
+2. **Database Modelling** – Identify entities, attributes, and relationships.
+3. **ERD Design** – Define cardinalities, primary keys, and foreign keys.
+4. **Schema Development** – Create database tables using SQL DDL.
+5. **Data Management** – Insert, update, and delete sample records using DML.
+6. **Query Development** – Write SQL queries to retrieve and analyse data.
+7. **Documentation** – Organise SQL solutions and create an interactive ERD visualizer.
+
+🚀 Getting Started
+
+### Prerequisites
+- MySQL or a compatible SQL environment
+- MySQL Workbench or another SQL client
+- A modern web browser
+
+Installation & Usage
+
+**1. Clone the repository**
+
+```bash
+git clone https://github.com/saimamostofa345-tech/Multi_Vendor_Ecommerce.git
 ```
 
-### Question 4: ProductCategory Table Creation (Handling M:N)
-```sql
-CREATE TABLE product_category (
-    product_id INT NOT NULL,
-    category_id INT NOT NULL,
-    PRIMARY KEY (product_id, category_id),
-    CONSTRAINT fk_pc_product 
-        FOREIGN KEY (product_id) REFERENCES product(product_id)
-        ON UPDATE CASCADE
-        ON DELETE CASCADE,
-    CONSTRAINT fk_pc_category 
-        FOREIGN KEY (category_id) REFERENCES category(category_id)
-        ON UPDATE CASCADE
-        ON DELETE CASCADE
-);
+**2. Navigate to the project folder**
+
+```bash
+cd Multi_Vendor_Ecommerce
 ```
 
----
+**3. Execute the SQL script**
 
-## Part C: SQL DML (Insert / Update / Delete)
+Open `ecommerce_saas.sql` in your SQL client and execute the script in the appropriate database environment.
 
-### Question 5: Insert Vendor "SmartTech Ltd." under Basic plan
-```sql
-INSERT INTO vendor (business_name, contact_person, email, phone, address, plan_id)
-SELECT 
-    'SmartTech Ltd.', 
-    'Rahim Khan', 
-    'rahim@smarttech.com', 
-    '01712345678', 
-    'Dhaka, Bangladesh', 
-    plan_id
-FROM subscription_plan 
-WHERE name = 'Basic';
-```
+**4. Explore the ERD**
 
-### Question 6: Insert "Laptop" under Electronics category for SmartTech Ltd.
-```sql
--- Step 1: Insert product
-INSERT INTO product (vendor_id, name, description, price, stock_quantity, status)
-SELECT 
-    v.vendor_id,
-    'Laptop',
-    'High-performance laptop',
-    75000.00,
-    10,
-    'active'
-FROM vendor v
-WHERE v.business_name = 'SmartTech Ltd.';
+Open `erd_diagram.html` in your browser to view the interactive database diagram.
 
--- Step 2: Link to 'Electronics' category
-INSERT INTO product_category (product_id, category_id)
-SELECT 
-    p.product_id,
-    c.category_id
-FROM product p
-CROSS JOIN category c
-WHERE p.name = 'Laptop' AND c.name = 'Electronics';
-```
+📚 What I Learned
 
-### Question 7: Update Stock Quantity of "Laptop" to 15
-```sql
-UPDATE product
-SET stock_quantity = 15
-WHERE name = 'Laptop';
-```
+Through this project, I strengthened my understanding of:
 
-### Question 8: Delete Customer with email "oldcustomer@gmail.com"
-```sql
-DELETE FROM customer
-WHERE email = 'oldcustomer@gmail.com';
-```
+- Relational database design and ERD modelling.
+- Primary keys, foreign keys, and database constraints.
+- One-to-many and many-to-many relationships.
+- SQL DDL, DML, and DQL operations.
+- JOIN operations and aggregate functions.
+- Database queries using `GROUP BY`, `ORDER BY`, and `LIMIT`.
+- Organising database documentation and visualising relationships.
 
----
+🔮 Future Improvements
 
-## Part D: SQL Queries (DQL)
-
-### Question 9: All vendors with their subscription plan name and price
-```sql
-SELECT 
-    v.vendor_id,
-    v.business_name,
-    v.contact_person,
-    v.email,
-    sp.name AS subscription_plan_name,
-    sp.price AS subscription_plan_price
-FROM vendor v
-INNER JOIN subscription_plan sp ON v.plan_id = sp.plan_id
-ORDER BY v.vendor_id ASC;
-```
-
-### Question 10: Products under "Electronics" (name, price, stock quantity)
-```sql
-SELECT 
-    p.name AS product_name,
-    p.price,
-    p.stock_quantity
-FROM product p
-INNER JOIN product_category pc ON p.product_id = pc.product_id
-INNER JOIN category c ON pc.category_id = c.category_id
-WHERE c.name = 'Electronics';
-```
-
-### Question 11: Orders placed by "Karim Uddin" (order_id, date, total_amount, status)
-```sql
-SELECT 
-    o.order_id,
-    o.order_date,
-    o.total_amount,
-    o.order_status
-FROM orders o
-INNER JOIN customer c ON o.customer_id = c.customer_id
-WHERE c.name = 'Karim Uddin'
-ORDER BY o.order_date DESC;
-```
-
-### Question 12: Payment details for order_id = 1 (method, amount, status)
-```sql
-SELECT 
-    method,
-    amount,
-    payment_status,
-    payment_date
-FROM payment
-WHERE order_id = 1;
-```
-
-### Question 13: Top 5 best-selling products based on total quantity sold
-```sql
-SELECT 
-    p.product_id,
-    p.name AS product_name,
-    SUM(oi.quantity) AS total_quantity_sold
-FROM product p
-INNER JOIN order_item oi ON p.product_id = oi.product_id
-GROUP BY p.product_id, p.name
-ORDER BY total_quantity_sold DESC
-LIMIT 5;
+- Add database indexes to improve query performance.
+- Implement transaction management and rollback handling.
+- Add more data validation and integrity constraints.
+- Introduce advanced analytical queries and reporting.
+- Expand the database with vendor-specific order management.
+- Add automated database testing and sample datasets.
